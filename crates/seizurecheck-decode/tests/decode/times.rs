@@ -418,8 +418,54 @@ fn a_cut_mpeg_1_elementary_stream_takes_the_rate_of_its_first_sequence_header() 
 }
 
 #[test]
-fn mpeg_video_with_stored_times_or_of_mpeg_2_keeps_ffmpegs_times() {
-    // A program stream stores the times, and FFmpeg's times for MPEG-2 video, with B pictures
+fn mpeg_2_in_asf_shows_the_first_picture_for_one_period() {
+    let expected = vec![
+        0, 40, 80, 120, 160, 200, 240, 280, 320, 360, 400, 440, 480, 520, 560, 600, 640, 680, 720,
+        760, 800, 840, 880, 920, 960, 1000, 1040, 1080, 1120, 1160, 1200, 1240, 1280, 1320, 1360,
+        1400, 1440, 1480, 1520, 1560, 1600, 1640, 1680, 1720, 1760, 1800, 1840, 1880, 1920, 1960,
+    ];
+    for name in [
+        "asf-mpeg2.asf",
+        "asf-mpeg2-split-objects.asf",
+        "asf-mpeg2-header-object.asf",
+    ] {
+        assert_eq!(
+            every_time(name),
+            (expected.clone(), time_base(1, 1000), Some(2000), 0),
+            "{name}"
+        );
+    }
+}
+
+#[test]
+fn mpeg_2_in_asf_keeps_a_gap_in_the_object_times() {
+    assert_eq!(
+        every_time("asf-mpeg2-missing-frame.asf"),
+        (
+            vec![0, 40, 80, 120, 160, 240, 280, 320],
+            time_base(1, 1000),
+            None,
+            0
+        )
+    );
+}
+
+#[test]
+fn mpeg_2_in_asf_with_b_pictures_takes_the_times_in_display_order() {
+    assert_eq!(
+        every_time("asf-mpeg2-b-pictures.asf"),
+        (
+            vec![0, 40, 80, 120, 160, 200, 240, 280, 320],
+            time_base(1, 1000),
+            None,
+            0
+        )
+    );
+}
+
+#[test]
+fn mpeg_program_streams_and_mpeg_2_elementary_streams_keep_ffmpegs_times() {
+    // A program stream stores the times, and FFmpeg's times for bare MPEG-2, with B pictures
     // or without, hold no frame longer than one frame period.
     assert_eq!(
         every_time("mpeg1-program-stream.mpg"),

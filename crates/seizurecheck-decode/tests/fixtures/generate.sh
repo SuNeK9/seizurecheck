@@ -4406,6 +4406,14 @@ $(little_endian 3100 4)$(little_endian "$asf_header_length" 2)"
   written_over "$asf_header_only" $((asf_first + 5)) "$(little_endian $((asf_padding - asf_added)) 2)"
 done
 
+# Drop the sixth of nine independent pictures, leaving its slot at 200 ms empty.
+ff -f lavfi -i color=black:size=64x32:rate=25 -frames:v 9 -an -threads 1 \
+  -map_metadata -1 -fflags +bitexact -flags:v +bitexact -c:v mpeg2video -g 1 -bf 0 \
+  -bsf:v "noise=drop='eq(n,5)'" -packet_size 3200 -f asf "$media/asf-mpeg2-missing-frame.asf"
+ff -f lavfi -i color=black:size=64x32:rate=25 -frames:v 9 -an -threads 1 \
+  -map_metadata -1 -fflags +bitexact -flags:v +bitexact -c:v mpeg2video -bf 2 \
+  -packet_size 3200 -f asf "$media/asf-mpeg2-b-pictures.asf"
+
 # Several slices still describe one picture. Audio first makes the selected video stream 2.
 ff -f lavfi -i color=black:size=128x128:rate=25 -frames:v 3 -an -threads 1 \
   -map_metadata -1 -fflags +bitexact -flags:v +bitexact -c:v libx264 -bf 0 \
