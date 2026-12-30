@@ -37,11 +37,16 @@ and ISO 9241-391 count no luminance transition in this range. The
 [analysis model](architecture/analysis-model.md#rule-sets) has each rule set's numbers. A pixel
 fails when more transitions count in the last second than the rule set allows: more than 6, which
 is 3 flashes. A frame fails when the pixels over that count, the flash area, cover more than 25%
-of the frame under ITU-R BT.1702-3, Ofcom, ISO 9241-391 and NHK/JBA, more than 25% of WCAG's 341
-by 256 CSS-pixel window, or 25% or more of the Trace proposal's 416 by 416 window. NHK/JBA has a
-relaxed tier for 7 to 10 transitions, with limits of 40 cd/m2 per run and 2 s. A single
-[red transition](#red-flashes) in that second on any pixel in the luminance flash area
-rules out the tier.
+of the frame under ITU-R BT.1702-3, Ofcom, ISO 9241-391 and NHK/JBA, or more than 25% of WCAG's
+341 by 256 CSS-pixel window. NHK/JBA has a relaxed tier for 7 to 10 transitions, with limits of
+40 cd/m2 per run and 2 s. A single [red transition](#red-flashes) in that second on any pixel
+in the luminance flash area rules out the tier.
+
+Under the Trace proposal, a pixel's transition counts only when at least 25% of the pixels in
+a window containing it change in the same direction within 20 ms. The frame fails if any pixel
+has more than 6 counted transitions in one second. The pixels over the count need no minimum
+area. If two large areas take turns flashing twice each in one second, the pixels in their
+small overlap alone can see all four flashes and fail.
 
 A failure for flashes that move across the picture counts the changes of an object instead of a
 pixel: more than 6 in one second, each over the area limit and each
@@ -57,18 +62,27 @@ gentle, last no more than 2 s and have no red transition in the same places.
 - A smaller change in brightness: lower the contrast, or lift the dark state, until the change
   stays below the critical difference. In SDR video, a change from 160 cd/m2 to 180 cd/m2
   still reaches that limit under both the Trace proposal and NHK/JBA.
-- A smaller flashing area: shrink the part of the picture that changes, so the flash area covers
-  no more than a quarter of the frame or of the window.
+- For the four rule sets with a limit on the frame, shrink the flash area to a quarter of the
+  frame or less. Under WCAG, keep it to a quarter of each viewing window or less.
+- Under the Trace proposal, shrink the flashing area until less than 25% of every window changes
+  in the same direction within 20 ms. Only then do the transitions of the pixels that still flash
+  stop counting. At exactly 25% they still count. Where only the overlap of two areas fails, you
+  can keep the areas apart instead.
 - Under NHK/JBA, stay within its relaxed tier: no more than 5 flashes in a second, runs of 40
   cd/m2 or less, and no more than 2 s of it. Remove red transitions on the flashing pixels or
   keep those pixels to 3 flashes per second.
 
 **What the numbers point to.** A failure with 7 transitions in one second, or "7+", needs one
-fewer in that second; one with 8 needs two fewer. A failure at 56.2% of the frame is more than
-twice the 25% limit, so the flashing area has to shrink to less than half; one at 26% needs only a
-little less. Under WCAG and the Trace proposal the share is of the viewing window, not the frame,
-so a smaller flashing region inside the window helps directly. A count at the limit marked "at
-least" can hide more transitions, so remove more than the figure suggests.
+fewer in that second. One with 8 needs two fewer. A count at the limit marked "at least" can
+hide more transitions, so remove more than the figure suggests.
+
+For the four rule sets with a 25% limit on the frame, a flash area of 56.2% of the frame has
+to shrink to less than half its size. At 26% it needs to shrink only a little. Under WCAG the
+reported share is of the viewing window, so shrinking the flashing area inside that window helps.
+
+Under the Trace proposal, the report gives the flash area as a share of the whole frame.
+In a 1920 by 1080 frame, a quarter of the default 416 by 416 window is 43,264 pixels, about
+2.1% of the frame. If those pixels change together, their transitions can count.
 
 Check the changed file again: a changed file needs a new check
 ([issue 470](https://github.com/martinfrancois/seizurecheck/issues/470)), and a pass is still no
@@ -82,9 +96,11 @@ CIE 1976 u'v' diagram. Only the Trace Center 2024 proposal requires a move of 0.
 66 ms. The other five rule sets count a move of more than 0.2 between turning points of the red
 share, however long it takes.
 
-Red transitions count apart from luminance ones, against the same count and area limits:
-more than 6 in one second, over the area limit of the frame or window. Red flashes have no
-relaxed tier under NHK/JBA.
+Red transitions count separately from luminance transitions. The Trace proposal applies the
+[25% window test](#luminance-flashes) to red transitions in the same direction within 20 ms.
+The frame fails if any pixel has more than 6 counted red transitions in one second. Under the
+other five rule sets, the pixels over that count must exceed the same frame or window area
+limit as for luminance flashes. Red flashes have no relaxed tier under NHK/JBA.
 
 A failure for red flashes that move across the picture, which the summary calls
 `red flashes (moving)`, counts the changes to and from a saturated red of an object instead of a
