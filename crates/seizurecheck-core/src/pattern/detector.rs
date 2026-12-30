@@ -7731,11 +7731,9 @@ mod tests {
         let width = 320_usize;
         let height = 288_usize;
         let pixels = width * height;
-        let band = Band::new(
-            ViewingCondition::Default,
-            u32::try_from(width).unwrap(),
-            u32::try_from(height).unwrap(),
-        );
+        let w = u32::try_from(width).unwrap();
+        let h = u32::try_from(height).unwrap();
+        let band = Band::new(ViewingCondition::Default, w, h);
         let itu_crit = ITU_R_BT1702_3.luminance_flash.critical_difference;
         let nhk_crit = NHK_JBA_2020.luminance_flash.critical_difference;
         let cutoff = itu_crit
@@ -7875,6 +7873,24 @@ mod tests {
             }
         }
 
+        // At one CSS pixel per video pixel, the two-pixel period down each shifted
+        // edge is finer than the band. The light stripes on the left shift by their
+        // full width, so only the bright neighbour on the right can supply unmasked
+        // light pixels. Only NHK/JBA counts those stripes (ADR 0451).
+        let masked_band = Band::new(ViewingCondition::shown_at(w, h).unwrap(), w, h);
+        let mut shifted_rows = vec![0; pixels];
+        for (y, row) in shifted_rows.chunks_exact_mut(width).enumerate() {
+            for (x, pixel) in row.iter_mut().enumerate() {
+                let light = (x + 2 * (y % 2)) % 8 >= 6;
+                *pixel = match x {
+                    0..256 if light => 150 * unit,
+                    0..256 => 20 * unit,
+                    _ if (x / 4).is_multiple_of(2) => 175 * unit,
+                    _ => 225 * unit,
+                };
+            }
+        }
+
         let mut worker_pair = ReplayBatchWorkerScratch::default();
         let mut worker_indep = ReplayBatchWorkerScratch::default();
         let map_pool = MapBufferPool::default();
@@ -7883,11 +7899,12 @@ mod tests {
         let mut saw_diff_emit = false;
         let mut saw_over_256_share = false;
 
-        for (label, plane) in [
-            ("full_small_diff", &scene_full_small_diff),
-            ("bands_small_diff", &scene_bands_small_diff),
-            ("over_256_zero_diff", &scene_over_256_zero_diff),
-            ("rand_mixed", &scene_rand),
+        for (label, plane, band) in [
+            ("full_small_diff", &scene_full_small_diff, band),
+            ("bands_small_diff", &scene_bands_small_diff, band),
+            ("over_256_zero_diff", &scene_over_256_zero_diff, band),
+            ("rand_mixed", &scene_rand, band),
+            ("shifted_rows", &shifted_rows, masked_band),
         ] {
             let (blocks, range, cutoffs) = make_blocks(plane);
             for checkerboards_exempt in [false, true] {
@@ -7941,11 +7958,12 @@ mod tests {
                         Some(&map_pool),
                     );
 
-                    if super::read_test_counter(&INCREMENTAL_ROLES_HITS) > inc_before {
-                        saw_incremental = true;
-                    }
-                    if super::read_test_counter(&DIFF_EMIT_HITS) > diff_before {
-                        saw_diff_emit = true;
+                    let copied = super::read_test_counter(&DIFF_EMIT_HITS) > diff_before;
+                    // The other scenes must take both paths without the help of this one.
+                    if label != "shifted_rows" {
+                        saw_incremental |=
+                            super::read_test_counter(&INCREMENTAL_ROLES_HITS) > inc_before;
+                        saw_diff_emit |= copied;
                     }
                     if label == "over_256_zero_diff"
                         && super::read_test_counter(&PRE_EMIT_SHARE_HITS) > share_before
@@ -7987,6 +8005,21 @@ mod tests {
                         ),
                         "{label} chk={checkerboards_exempt} hist={history_only}: Wave 220a follower map MUST match independent NHK scan bit-for-bit"
                     );
+                    if label == "shifted_rows" {
+                        assert!(copied, "NHK/JBA must copy the ITU-R map");
+                        // The stripe comparison leaves only unchanged tiles in
+                        // unchecked_surviving. Only add_tiles_whose_masked_pixels_differ
+                        // can then mark one of them for a fresh scan.
+                        let replay = &worker_pair.replay;
+                        assert!(
+                            replay
+                                .unchecked_surviving
+                                .iter()
+                                .zip(&replay.diff_emit_tiles)
+                                .any(|(unchanged, marked)| unchanged & marked != 0),
+                            "masked pixels must add a tile with unchanged stripes"
+                        );
+                    }
                     PatternDetector::recycle_precomputed_group_opaque(Box::new(gp_pair), &map_pool);
                 }
             }
