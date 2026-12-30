@@ -95,8 +95,8 @@ pub enum ReliedOn {
     /// When more than the area limit had more flashes within one second than
     /// the flash limit, so that a relaxed tier decided.
     RelaxedTier,
-    /// When a pixel had more transitions than the analysis keeps for it in
-    /// the second in which flashing first went to a relaxed tier.
+    /// When a pixel filled its ring with transitions in the second in which
+    /// flashing first went to a relaxed tier.
     RelaxedDurationFromTheStartOfTheSecond,
     /// When enough of the transitions of a luminance flash failure are
     /// balanced, as `BalancedTransitions::name_the_interpretation` decides.
@@ -897,7 +897,7 @@ pub(super) const RELAXED_TIER_ABOVE_THREE_FLASHES: Interpretation = Interpretati
 
 pub(super) const RELAXED_DURATION_FROM_THE_START_OF_THE_SECOND: Interpretation = Interpretation {
     id: "relaxed-duration-from-the-start-of-the-second",
-    summary: "Where a pixel had more than 11 transitions within the second in which flashing first exceeded 3 flashes on more than a quarter of the frame, the 2 seconds of the relaxed tier run from the first frame of that second.",
+    summary: "Where a pixel had 11 or more transitions within the second in which flashing first exceeded 3 flashes on more than a quarter of the frame, the 2 seconds of the relaxed tier run from the first frame of that second.",
     applied_reading: "a full ring dates the flashing from the first frame of its second",
     record: "docs/adr/0086-a-relaxed-tier-measures-strength-and-duration-from-the-run-rings.md",
     relied_on: ReliedOn::RelaxedDurationFromTheStartOfTheSecond,

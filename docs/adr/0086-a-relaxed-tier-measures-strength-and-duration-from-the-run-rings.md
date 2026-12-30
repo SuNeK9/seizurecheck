@@ -96,7 +96,7 @@ gives the same verdicts, failures and warnings, so the stricter one stands (step
 * Good, because the five rule sets without a tier keep their detection and their seven-place
   rings.
 * Bad, because flashing can fail for its duration up to one second early. That needs pixels with
-  more than eleven runs within one second on no more than a quarter of the frame, since more of
+  11 or more transitions within one second on no more than a quarter of the frame, since more of
   them fail for the flash limit of the tier, and other pixels that bring the flash area over the
   quarter.
 * Bad, because the rule set adds 59 bytes per pixel to an analysis under the five others, 122 MB
