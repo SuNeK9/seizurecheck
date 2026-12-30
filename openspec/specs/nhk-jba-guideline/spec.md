@@ -3,7 +3,7 @@
 ## Purpose
 The limits of the NHK/JBA guideline, in its revision of 1 April 2020, that seizurecheck checks a video
 against, and the display the rule set assumes. Today these are the limits for luminance flashes,
-red flashes and scene changes on SDR and HDR content.
+red flashes, scene changes and regular patterns on SDR and HDR content.
 
 ## Requirements
 
@@ -556,7 +556,10 @@ BT.1702-3 for HDR content.
 #### Scenario: Stages shared with ITU-R BT.1702-3
 
 - **WHEN** PQ or HLG content is analysed against ITU-R BT.1702-3 and the NHK/JBA guideline
-- **THEN** one detection stage finds the luminance transitions of both
+- **THEN** the rule sets share two detection stages for luminance transitions. One detects
+  changes within 66 ms and the other detects changes between turning points
+- **AND** until a pixel goes above 200 cd/m2, NHK/JBA also uses its numbers for SDR content
+  under both readings, for a total of four luminance detection stages
 
 ### Requirement: On HDR content a strong change is a share of a bright darker state
 

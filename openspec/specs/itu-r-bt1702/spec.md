@@ -2,8 +2,8 @@
 
 ## Purpose
 The limits of ITU-R BT.1702-3 (11/2023) that seizurecheck checks a video against, and the display the
-rule set assumes. Today these are the limits for luminance flashes and red flashes on SDR and HDR
-content.
+rule set assumes. Today these are the limits for luminance flashes, red flashes and regular
+patterns on SDR and HDR content.
 
 ## Requirements
 

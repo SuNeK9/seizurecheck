@@ -3,7 +3,7 @@
 ## Purpose
 The limits of Ofcom's Guidance Notes, Section 2, Annex 1 (issue of 18 July 2017) that seizurecheck
 checks a video against, and the display the rule set assumes. Today these are the limits for
-luminance flashes and red flashes on SDR and HDR content.
+luminance flashes, red flashes and regular patterns on SDR and HDR content.
 
 ## Requirements
 
