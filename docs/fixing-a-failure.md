@@ -29,7 +29,11 @@ adjacent turning points in luminance, however long it takes.
 
 The critical difference is 20 cd/m2 or more with the darker state below 160 cd/m2,
 or for HDR content with the darker state at 160 cd/m2 or more a Michelson contrast above 1/17
-(1/17 or more under WCAG and the Trace proposal). The
+(1/17 or more under WCAG and the Trace proposal).
+
+In SDR video with the darker state at 160 cd/m2 or more, the Trace proposal counts a Michelson
+contrast of 1/17 or more. NHK/JBA still counts a change of 20 cd/m2 or more. WCAG, ITU-R, Ofcom
+and ISO 9241-391 count no luminance transition in this range. The
 [analysis model](architecture/analysis-model.md#rule-sets) has each rule set's numbers. A pixel
 fails when more transitions count in the last second than the rule set allows: more than 6, which
 is 3 flashes. A frame fails when the pixels over that count, the flash area, cover more than 25%
@@ -51,7 +55,8 @@ gentle, last no more than 2 s and have no red transition in the same places.
 - Fewer changes a second: remove flashes, or hold each state longer, so no pixel sees more than 6
   transitions in any one second.
 - A smaller change in brightness: lower the contrast, or lift the dark state, until the change
-  stays below the critical difference.
+  stays below the critical difference. In SDR video, a change from 160 cd/m2 to 180 cd/m2
+  still reaches that limit under both the Trace proposal and NHK/JBA.
 - A smaller flashing area: shrink the part of the picture that changes, so the flash area covers
   no more than a quarter of the frame or of the window.
 - Under NHK/JBA, stay within its relaxed tier: no more than 5 flashes in a second, runs of 40
