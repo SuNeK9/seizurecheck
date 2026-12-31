@@ -285,7 +285,8 @@ Nothing in the README may itself be a seizure risk:
 - A change to the summary's wording, or to a verdict on the demo clips: record the demo again.
   A change to the clips' picture in `xtask/src/smoke.rs`: run `docs/demo/clips.sh` too.
   `docs/demo/record.sh check`, a step of `ci/check.sh`, fails while `pass.txt` or `fail.txt`
-  differs from what the program prints.
+  differs from what the program prints. It also compares each recording's output with that
+  text and redraws both themes with agg. Each animation and still must match byte for byte.
 - An exit code: the exit code table, and `docs/reading-the-output.md`.
 - A limit found or fixed: the list in "Limits" when it is one a user
   would want to know, and always `docs/what-a-pass-does-not-cover.md`, as

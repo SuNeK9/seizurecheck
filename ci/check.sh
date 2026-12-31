@@ -374,8 +374,8 @@ case "${1:-all}" in
     else
       portable_checks
       platform_checks "$part" "${3:-}"
-      # The README shows the demo's text; it must be what the program prints now. Once is
-      # enough: the platform jobs compare the verdicts themselves.
+      # Check the README's text, recordings and images once with the pinned demo tools.
+      # The platform jobs compare the verdicts themselves.
       cli_bin="$(built_binary seizurecheck)"
       if [ -n "$cli_bin" ]; then
         step env SEIZURECHECK_PROGRAM="$cli_bin" docs/demo/record.sh check

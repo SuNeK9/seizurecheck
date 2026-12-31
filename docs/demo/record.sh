@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Records the README's demo again, or checks that its text is still what seizurecheck prints.
+# Records the README's demo again, or checks its text, recordings and images.
 #
 #   ci/run docs/demo/record.sh         record one session per clip, write its text, draw its GIF
 #                                      images and check that each animation passes every rule set
-#   ci/run docs/demo/record.sh check   run the sessions without recording and compare their text
-#                                      with pass.txt and fail.txt
+#   ci/run docs/demo/record.sh check   compare the sessions and recordings with their text and
+#                                      redraw each image to compare it with the committed one
 #
 # asciinema records the terminal and agg draws it, both pinned in mise.toml. Why these tools:
 # docs/adr/0350-the-readme-serves-six-goals-for-the-person-with-a-video.md. Why two recordings
@@ -45,6 +45,47 @@ session_text() {
   fi
 }
 
+# The terminal can split a line across output events. Join them before removing colours and
+# the progress updates erased by a carriage return and a clear-line sequence.
+check_cast() {
+  local dir="$1" name="$2"
+  jq --binary --slurp --join-output '
+    .[1:] | map(select(.[1] == "o") | .[2]) | join("")
+    | gsub("\r\n"; "\n")
+    | gsub("[^\r\n]*\r\u001b\\[2K"; "")
+    | gsub("\u001b\\[[0-9;]*m"; "")
+  ' "$dir/$name.cast" >"$scratch/cast.txt"
+  if ! diff -u "$dir/$name.txt" "$scratch/cast.txt"; then
+    echo "docs/demo/$name.cast does not show $name.txt: run ci/run docs/demo/record.sh" >&2
+    exit 1
+  fi
+}
+
+draw_images() {
+  local cast="$1" prefix="$2" theme text red green background eight colours
+  # agg otherwise picks the first installed font in its list, which changes the image bytes.
+  local -a style=(--quiet --font-family "DejaVu Sans Mono" --font-size 16)
+  # Light and dark, each animated and as a still of the last frame. The theme is the
+  # background, the text and the 16 terminal colours: red for ✘ and green for ✔, the text
+  # colour for every other one, and the bright ones the same, so bold text keeps its colour.
+  # Each keeps a contrast of at least 7:1 with the background, see
+  # docs/adr/0362-the-summary-is-one-aligned-line-per-rule-set-in-the-readers-order.md. The
+  # animation plays once and stops on its last frame, so the reader has as long as they need
+  # to read the result.
+  for theme in light dark; do
+    case "$theme" in
+      light) text=1f2328 red=a40e26 green=116329 background=ffffff ;;
+      dark) text=e6edf3 red=ff7b72 green=3fb950 background=0d1117 ;;
+    esac
+    eight="$text,$red,$green,$text,$text,$text,$text,$text"
+    colours="$background,$text,$eight,$eight"
+    agg "${style[@]}" --theme "$colours" --idle-time-limit 3 --no-loop \
+      --last-frame-duration 1 "$cast" "$prefix-$theme.gif"
+    agg "${style[@]}" --theme "$colours" --select 100% \
+      "$cast" "$prefix-$theme-still.gif"
+  done
+}
+
 case "${1:-record}" in
   check)
     for recording in "${recordings[@]}"; do
@@ -54,7 +95,16 @@ case "${1:-record}" in
         echo "docs/demo/$name.txt is not what seizurecheck prints now: run ci/run docs/demo/record.sh" >&2
         exit 1
       fi
-      echo "docs/demo/$name.txt is what seizurecheck prints now"
+      check_cast "$demo" "$name"
+      draw_images "$demo/$name.cast" "$scratch/$name"
+      for image in "$name"-{light,dark}{,-still}.gif; do
+        if ! cmp -s "$demo/$image" "$scratch/$image"; then
+          echo "docs/demo/$image does not match the rendering of $name.cast" >&2
+          echo "Run ci/run docs/demo/record.sh to draw the images again" >&2
+          exit 1
+        fi
+      done
+      echo "docs/demo/$name.txt, the recording and its four images match the session"
     done
     ;;
   record)
@@ -89,22 +139,9 @@ case "${1:-record}" in
       # The header gives the command as run; give it with the paths the README reader knows.
       # shellcheck disable=SC2016 # the dollar signs are the header's text, not variables
       sed -i '1s|bash \\"\$DEMO_SESSION\\" \\"\$DEMO_DIRECTORY\\"|bash docs/demo/session.sh DIR|' "$out/$name.cast"
-      # Light and dark, each animated and as a still of the last frame. The theme is the
-      # background, the text and the 16 terminal colours: red for ✘ and green for ✔, the text
-      # colour for every other one, and the bright ones the same, so bold text keeps its colour.
-      # Each keeps a contrast of at least 7:1 with the background, see
-      # docs/adr/0362-the-summary-is-one-aligned-line-per-rule-set-in-the-readers-order.md. The
-      # animation plays once and stops on its last frame, so the reader has as long as they need
-      # to read the result.
+      check_cast "$out" "$name"
+      draw_images "$out/$name.cast" "$out/$name"
       for theme in light dark; do
-        case "$theme" in
-          light) text=1f2328 red=a40e26 green=116329 background=ffffff ;;
-          dark) text=e6edf3 red=ff7b72 green=3fb950 background=0d1117 ;;
-        esac
-        eight="$text,$red,$green,$text,$text,$text,$text,$text"
-        colours="$background,$text,$eight,$eight"
-        agg --quiet --theme "$colours" --font-size 16 --idle-time-limit 3 --no-loop \
-          --last-frame-duration 1 "$out/$name.cast" "$out/$name-$theme.gif"
         # A GIF loops when it has the NETSCAPE2.0 or ANIMEXTS1.0 extension, so the animation must
         # have neither. The same bytes inside the picture data would refuse a GIF that plays once,
         # never pass one that loops.
@@ -112,8 +149,6 @@ case "${1:-record}" in
           echo "the new $name-$theme.gif loops; docs/demo is unchanged" >&2
           exit 1
         fi
-        agg --quiet --theme "$colours" --font-size 16 --select 100% \
-          "$out/$name.cast" "$out/$name-$theme-still.gif"
         # Nothing in the README may itself be a seizure risk: each animation must pass every
         # rule set. A still has nothing to flash, and seizurecheck gives it no verdict.
         if ! seizurecheck --no-html "$out/$name-$theme.gif" >"$scratch/verdict.txt"; then

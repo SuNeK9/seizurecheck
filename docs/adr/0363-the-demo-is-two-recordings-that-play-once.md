@@ -70,11 +70,12 @@ a frame that stays needs no hold that is right for every reader.
 
 ### Confirmation
 
-`ci/run docs/demo/record.sh check` compares the text of both sessions with `pass.txt` and
-`fail.txt`. The test `the_readme_holds_the_text_of_both_recordings` in
-`crates/seizurecheck-cli/tests/readme.rs` checks the README's two text blocks. `record.sh` fails
-unless every animated GIF passes every rule set, and when an animated GIF has the NETSCAPE2.0 or
-ANIMEXTS1.0 extension, which make a GIF loop.
+`ci/run docs/demo/record.sh check` compares the text of both sessions and of both casts with
+`pass.txt` and `fail.txt`, and draws the eight GIFs again to compare their bytes. The test
+`the_readme_holds_the_text_of_both_recordings` in `crates/seizurecheck-cli/tests/readme.rs`
+checks the README's two text blocks. `record.sh` fails unless every animated GIF passes every
+rule set, and when an animated GIF has the NETSCAPE2.0 or ANIMEXTS1.0 extension, which make a
+GIF loop.
 
 ## Pros and Cons of the Options
 
