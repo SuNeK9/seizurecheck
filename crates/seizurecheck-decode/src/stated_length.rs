@@ -82,7 +82,7 @@ pub(crate) struct Reached {
     /// The earliest presentation time.
     earliest_pts: Option<i64>,
     /// The largest step between two presentation times one after the other.
-    largest_step: Option<i64>,
+    largest_step: Option<u64>,
 }
 
 impl Reached {
@@ -106,7 +106,7 @@ impl Reached {
             if let Some(last) = self.last_pts
                 && pts > last
             {
-                let step = pts - last;
+                let step = pts.abs_diff(last);
                 self.largest_step =
                     Some(self.largest_step.map_or(step, |largest| largest.max(step)));
             }
@@ -1077,5 +1077,18 @@ mod tests {
         gap.push(0);
         gap.extend(page(4, 7, 3));
         assert_eq!(stated(ogg, gap, 0), Statement::Unchecked);
+    }
+
+    #[test]
+    fn reached_packet_does_not_overflow_on_large_pts_jump() {
+        let mut reached = Reached::default();
+        reached.packet(None, Some(-1));
+        reached.packet(None, Some(i64::MAX));
+        assert_eq!(reached.largest_step, Some((i64::MAX as u64) + 1));
+
+        let mut extreme = Reached::default();
+        extreme.packet(None, Some(i64::MIN + 1));
+        extreme.packet(None, Some(i64::MAX));
+        assert_eq!(extreme.largest_step, Some(u64::MAX - 1));
     }
 }
