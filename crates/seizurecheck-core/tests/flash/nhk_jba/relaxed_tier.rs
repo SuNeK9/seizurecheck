@@ -406,6 +406,39 @@ fn a_pause_ends_the_flashing_once_fewer_than_seven_transitions_are_within_a_seco
     );
 }
 
+/// A quarter of the frame changes `transitions` times in the second ending
+/// at frame 40. One more pixel changes for the seventh time at frame 40,
+/// so only then does the flash area exceed a quarter. The change at frame 5
+/// keeps the first change in that second from following a pause.
+fn duration_summary(transitions: usize) -> Option<&'static str> {
+    let changes = |count: usize| {
+        let frames: Vec<_> = std::iter::once(5).chain(41 - count..=40).collect();
+        toggling(GENTLE_DARK, GENTLE_BRIGHT, &frames, 75)
+    };
+    let result = result(&areas(
+        EIGHT_BY_EIGHT,
+        GENTLE_DARK,
+        vec![(16, changes(transitions)), (1, changes(7))],
+    ));
+    assert_eq!(found_in(&result), Found::RelaxedTier);
+    result
+        .interpretations
+        .iter()
+        .find(|reading| reading.id == "relaxed-duration-from-the-start-of-the-second")
+        .map(|reading| reading.summary)
+}
+
+#[test]
+fn eleven_transitions_list_the_duration_from_the_start_of_the_second() {
+    let summary = duration_summary(11).expect("eleven transitions fill the ring");
+    assert!(summary.contains("11 or more transitions"), "{summary}");
+}
+
+#[test]
+fn ten_transitions_do_not_list_the_duration_from_the_start_of_the_second() {
+    assert_eq!(duration_summary(10), None);
+}
+
 #[test]
 fn flashing_faster_than_the_rings_hold_is_dated_from_the_start_of_its_first_second() {
     // At 60 frames per second, a quarter of the frame changes at every frame

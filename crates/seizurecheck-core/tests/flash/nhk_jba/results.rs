@@ -301,7 +301,7 @@ fn the_reading_of_the_relaxed_tier_is_listed_when_the_tier_decided() {
 }
 
 #[test]
-fn the_reading_of_a_full_second_is_listed_only_when_a_pixel_had_more_runs_than_are_kept() {
+fn filling_the_ring_after_the_flash_area_exceeds_the_limit_does_not_change_the_start() {
     // Eleven transitions within a second fill a ring, and the first frame
     // over the area limit is the seventh, where the ring holds seven runs.
     let id = "relaxed-duration-from-the-start-of-the-second";

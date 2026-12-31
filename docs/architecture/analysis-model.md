@@ -1285,9 +1285,9 @@ What the code has of this today, and where it differs:
   ([ADR 0069](../adr/0069-a-result-names-what-the-red-rule-rests-on.md)), the scaled window or
   the field of a stated screen, whichever sized the window, the fine pattern test only when
   it dropped a transition, the rules of the relaxed tier only when the tier decided, the start
-  of the tier's duration only when a pixel had more transitions in the tier's first second than
-  its ring keeps, and that motion counts as flashing only when enough of a failure's
-  transitions balance ([balanced transitions](#balanced-transitions-of-a-failure)).
+  of the tier's duration only when a pixel's ring was full of transitions of the tier's first
+  second at the end of that second, and that motion counts as flashing only when enough of a
+  failure's transitions balance ([balanced transitions](#balanced-transitions-of-a-failure)).
 - A failure says which interpretations it rests on: `Failure::lenient` holds the lenient readings
   that each remove it alone, which the result names in `rests_on`, and whether the lenient readings
   the rule set evaluates remove it together. The result gives the verdict under those readings in
@@ -1480,7 +1480,7 @@ The test generator needs definitions for each, on both sides of the limit:
 | On a stated screen WCAG measures the 10 by 7.5 degree rectangle of technique G176 | step 1a, W3C's method for a known display | [ADR 0367](../adr/0367-wcag-gets-the-known-display-rectangle-of-technique-g176-on-a-stated-screen.md) |
 | An NHK/JBA inversion that undoes the change of the picture before it counts however long it takes | step 1: the text asks for an abrupt change of a scene change alone | [ADR 0530](../adr/0530-an-inversion-counts-however-long-it-takes.md) |
 | NHK/JBA percentages are 20 and 40 cd/m2; tiers; scene changes at 80% of the frame | the guideline's HDR reading; step 1c | [ADR 0050](../adr/0050-nhk-jba-limits-in-candela-with-a-relaxed-tier-and-scene-changes.md) |
-| The duration of the NHK/JBA relaxed tier starts with the second where a pixel had more runs than its ring keeps | step 2: no verdict of the reference set changes, so the stricter reading | [ADR 0086](../adr/0086-a-relaxed-tier-measures-strength-and-duration-from-the-run-rings.md) |
+| The duration of the NHK/JBA relaxed tier starts with the first frame of its first second where a pixel's ring is full of runs when the flash area first exceeds a quarter of the frame | step 2: no verdict of the reference set changes, so the stricter reading | [ADR 0086](../adr/0086-a-relaxed-tier-measures-strength-and-duration-from-the-run-rings.md) |
 | The extended-flashing warning needs 4 runs a second over the area limit for 80% of five seconds, for luminance or for red flashes | step 1c (IRIS for the level; Harding FPA and PEAT for the span and for the two kinds of flash); step 2 pending | [ADR 0051](../adr/0051-extended-flashing-warning-at-four-runs-for-80-percent-of-five-seconds.md), [ADR 0448](../adr/0448-extended-flashing-times-red-flashes-apart-from-luminance-flashes.md) |
 | It also needs only the count limit broken on more than 1.5% of the frame | step 1c (Harding FPA for warning below the area limit; PEAT 1.6 measured for the share); step 2 can't tell the shares apart | [ADR 0472](../adr/0472-extended-flashing-counts-small-areas-over-the-count-limit.md) |
 | A possible flash on a moving object: more than 6 swings of the lit area in a second, by more than a tenth of the frame where the rule set measures a window | step 1a for the count and the whole-frame areas; measured on the reference footage for the tenth | [ADR 0463](../adr/0463-a-moving-flash-is-warned-of-from-the-lit-area-of-the-frame.md) |

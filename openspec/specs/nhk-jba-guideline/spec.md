@@ -239,12 +239,25 @@ ADR 0086.
   more seconds of flashing
 - **THEN** the rule set passes with two warnings
 
-### Requirement: A pixel with more transitions than the analysis keeps dates the flashing early
+### Requirement: A full ring dates the flashing from the start of the second
 
-Where a pixel had more transitions in the first second of the flashing than the analysis keeps
-for it, the duration SHALL run from the first frame of that second, and the result SHALL list
-the interpretation `relaxed-duration-from-the-start-of-the-second`. This is an interpretation,
-recorded in ADR 0086.
+Where a pixel of the flash area had 11 or more transitions within the second in which the
+flash area first exceeded a quarter of the frame, the duration SHALL run from the first frame
+of that second. The result SHALL list the interpretation
+`relaxed-duration-from-the-start-of-the-second`. This is an interpretation, recorded in ADR 0086.
+
+#### Scenario: Exactly 11 transitions fill a ring
+
+- **WHEN** the flash area first exceeds a quarter of the frame and in that second a quarter
+  of the frame has exactly 11 transitions and one more pixel has seven
+- **THEN** the result lists `relaxed-duration-from-the-start-of-the-second` and its explanation
+  says 11 or more transitions
+
+#### Scenario: Ten transitions leave a place in the ring
+
+- **WHEN** the flash area first exceeds a quarter of the frame and in that second a quarter
+  of the frame has exactly 10 transitions and one more pixel has seven
+- **THEN** the result does not list `relaxed-duration-from-the-start-of-the-second`
 
 #### Scenario: More transitions than the analysis keeps
 
