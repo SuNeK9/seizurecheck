@@ -109,8 +109,14 @@ In `crates/seizurecheck-core/tests/pattern/oscillation.rs`:
   `a_slanted_grating_finer_than_the_band_that_jumps_is_not_seen` pass, as before the change.
 
 In `crates/seizurecheck-core/src/pattern/frame_map.rs`,
-`wave221b_recorded_strong_runs_emit_matches_legacy_bit_exact` compares every way the map is built
-on frames whose masked pixels return and on frames whose masked pixels stay out.
+`wave221b_recorded_strong_runs_emit_matches_legacy_bit_exact` compares the map built from
+recorded runs with the one built by the earlier scan, both when masked pixels return and when
+they stay out.
+
+In `crates/seizurecheck-core/src/pattern/detector.rs`,
+`wave220a_incremental_roles_and_diff_emit_match_independent_bit_exact` compares the map copied
+from ITU-R BT.1702-3 with an independent NHK/JBA scan. It checks that a tile with unchanged
+stripes is marked for its masked pixels when only NHK/JBA counts the stripes beside it.
 
 ## Pros and Cons of the Options
 
