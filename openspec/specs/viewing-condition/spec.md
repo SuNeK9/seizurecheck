@@ -4,7 +4,8 @@
 The viewing condition: the screen size and viewing distance a verdict assumes, and the window of
 the frame that stands for a 10 degree field of the viewer's vision under it. WCAG 2.3.1 and the
 Trace Center 2024 proposal limit flashes to a share of that field. The other rule sets measure
-the whole frame and do not depend on it.
+flashes over the whole frame. Their flash results do not depend on the viewing condition.
+Their results for regular patterns can change with the viewing distance.
 
 ## Requirements
 
