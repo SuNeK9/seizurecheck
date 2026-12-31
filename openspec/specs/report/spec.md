@@ -543,7 +543,15 @@ HTML SHALL give each window's size and the pixel count of its field.
   from 711 mm
 - **THEN** the entry gives a window of 469 by 352 pixels with `field_pixels` of 164,660
 - **AND** `other_windows` holds a window of 369 by 470 pixels with `field_pixels` of 173,343
-- **AND** the HTML report names both windows and says a frame fails when it fails in any of them
+- **AND** the HTML report joins both windows with " and " and says a frame fails when it fails in
+  any of them
+
+#### Scenario: Three or more windows
+
+- **WHEN** a rule set reports three or more windows of the area limit
+- **THEN** the HTML report puts "; and " before the last window and "; " between all the others,
+  because each window's description contains a comma
+- **AND** it says a frame fails when it fails in any of them
 
 ### Requirement: A count can be a lower bound
 

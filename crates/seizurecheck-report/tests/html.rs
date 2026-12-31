@@ -1211,17 +1211,19 @@ fn shows_the_window_a_rule_set_measured_in() {
     ));
 }
 
-#[test]
-fn shows_the_other_windows_a_rule_set_measured_in_on_a_stated_screen() {
-    let size = |width, height, field_pixels| WindowSize {
+fn window_size(width: u32, height: u32, field_pixels: u64) -> WindowSize {
+    WindowSize {
         width: NonZeroU32::new(width).expect("non-zero"),
         height: NonZeroU32::new(height).expect("non-zero"),
         field_pixels: NonZeroU64::new(field_pixels).expect("non-zero"),
-    };
+    }
+}
+
+fn html_with_other_windows(other_windows: Vec<WindowSize>) -> String {
     let mut stated = wcag();
-    stated.window = Some(size(469, 352, 164_660));
-    stated.other_windows = vec![size(369, 470, 173_343)];
-    let html = Report::new(
+    stated.window = Some(window_size(469, 352, 164_660));
+    stated.other_windows = other_windows;
+    Report::new(
         "0.1.0",
         input(),
         video(),
@@ -1239,13 +1241,33 @@ fn shows_the_other_windows_a_rule_set_measured_in_on_a_stated_screen() {
     )
     .expect("the report is consistent")
     .to_html(&[still("wcag-2-2-sc-2-3-1", 0)])
-    .expect("the stills match failures");
+    .expect("the stills match failures")
+}
+
+#[test]
+fn shows_the_other_windows_a_rule_set_measured_in_on_a_stated_screen() {
+    let html = html_with_other_windows(vec![window_size(369, 470, 173_343)]);
 
     assert!(html.contains(
         "Windows of the area limit: 469 x 352 pixels of the frame, holding a 10 degree field of \
          164,660 pixels and 369 x 470 pixels of the frame, holding a 10 degree field of 173,343 \
          pixels. The limit is a share of each field. A frame \
          fails when it fails in any of them."
+    ));
+}
+
+#[test]
+fn separates_three_windows_with_semicolons_and_a_final_and() {
+    let html = html_with_other_windows(vec![
+        window_size(369, 470, 173_343),
+        window_size(341, 256, 87_296),
+    ]);
+
+    assert!(html.contains(
+        "Windows of the area limit: 469 x 352 pixels of the frame, holding a 10 degree field of \
+         164,660 pixels; 369 x 470 pixels of the frame, holding a 10 degree field of 173,343 \
+         pixels; and 341 x 256 pixels of the frame, holding a 10 degree field of 87,296 pixels. \
+         The limit is a share of each field. A frame fails when it fails in any of them."
     ));
 }
 

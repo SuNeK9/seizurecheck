@@ -1154,21 +1154,20 @@ fn window_text(window: WindowSize, other_windows: &[WindowSize]) -> String {
             format::grouped(size.field_pixels.get())
         )
     };
-    match other_windows {
-        [] => format!(
-            "Window of the area limit: {} that the limit is a share of.",
-            describe(&window)
-        ),
-        others => format!(
-            "Windows of the area limit: {}. The limit is a share of each field. A frame fails \
-             when it fails in any of them.",
-            std::iter::once(&window)
-                .chain(others)
-                .map(describe)
-                .collect::<Vec<_>>()
-                .join(" and ")
-        ),
+    let mut windows = describe(&window);
+    let Some((last, middle)) = other_windows.split_last() else {
+        return format!("Window of the area limit: {windows} that the limit is a share of.");
+    };
+    for size in middle {
+        windows.push_str("; ");
+        windows.push_str(&describe(size));
     }
+    windows.push_str(if middle.is_empty() { " and " } else { "; and " });
+    windows.push_str(&describe(last));
+    format!(
+        "Windows of the area limit: {windows}. The limit is a share of each field. A frame fails \
+         when it fails in any of them."
+    )
 }
 
 /// The shares of the frame an uncounted pattern was dropped for, each reason on its own.
